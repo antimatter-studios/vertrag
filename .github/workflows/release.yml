@@ -18,6 +18,10 @@ on:
 
 permissions:
   contents: write
+  # The build-provenance attestation below: the homebrew tap refuses an asset
+  # without one.
+  id-token: write
+  attestations: write
 
 jobs:
   release:
@@ -68,6 +72,11 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.tar.gz
 
       - name: Check the version stamp
         run: |
